@@ -94,4 +94,4 @@
 - [llms.txt](https://spnet404.github.io/llms.txt)
 - [XML サイトマップ](https://spnet404.github.io/sitemap.xml)
 
-以上
+※サイトマップは`llms.txt`にて詳細に記述しています。
