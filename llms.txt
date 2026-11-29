@@ -25,6 +25,8 @@
 
 ### 主な記事
 
+- [Androidゲーム機と言うのを買った](https://spnet404.github.io/blog/article/entry-20251030.html):アンバーニック製のAndroidゲーム機を買ったという記事
+- [ゲーミングUMPCが欲しいよおおおお](https://spnet404.github.io/blog/article/entry-20260129.html):ゲーミングUMPCが欲しくて良い端末を探しているという記事。価格が一番のネックだと述べている
 - [ウェブブラウザの使い分け](https://spnet404.github.io/blog/article/entry-20260214.html):私のウェブブラウザに対する癖を公開した記事。４つほどブラウザを使い分けている事を明かしている
 - [京都、行ってきた](https://spnet404.github.io/blog/article/entry-20260223.html):京都に行った時の風景写真を載せた記事。清水寺や、京都鉄道博物館の画像がある
 - [「神戸在日コリアンくらしとことばのミュージアム」に行ってきた](https://spnet404.github.io/blog/article/entry-20260301.html):兵庫県神戸市長田区にあるナドゥリ・ミュージアムに行った時の所感。在日コリアンが直面してきた課題に思いを馳せている
@@ -34,6 +36,8 @@
 - [明石城公園の写真](https://spnet404.github.io/blog/article/entry-20260530.html):明石城公園に行った時の写真が載っている記事
 - [花火大会に行ってきた](https://spnet404.github.io/blog/article/entry-20260921.html):花火大会に行った時の写真が載っている記事
 - [Braveを使い始めた](https://spnet404.github.io/blog/article/entry-20261108.html):プライバシーの懸念から、よく使うウェブブラウザをBraveに乗り換えたという記事。広告ブロックの強度を高く評価している
+- [Museを使い始めた](https://spnet404.github.io/blog/article/entry-20261120.html):AIエージェントのMuseを使い始めたという記事。AIエージェントに詳しくない私、Grok Botなどのクラウド型のエージェントが出ててすごいねという感想を述べている
+- [非営利の個人サイト・ブログの運営者が使える、風景写真素材をGitHubで配布しています](https://spnet404.github.io/blog/article/entry-20261123.html):GitHub上で自分が撮影した風景写真をCC BY-NC 4.0ライセンスで配布しているという告知記事。非営利の個人サイト運営者を主な対象にしている
 
 ## 技術的な解説
 
@@ -42,3 +46,14 @@
 ## ウェブアプリ集
 
 - [GPTで作ったウェブアプリ集](https://spnet404.github.io/gpt_apps/index.html):生成AIに作らせたウェブアプリを公開しているページ。ウェブアプリは「gpt_apps/index」ディレクトリにまとめられている
+
+### 主なウェブアプリ
+
+- [ツイッター風日記アプリ](https://spnet404.github.io/gpt_apps/index/blue_like.html):昔のツイッターのUIに似せたローカルの日記アプリ
+- [ガラケー風ニュースサイト再現UI](https://spnet404.github.io/gpt_apps/index/k-tai_news/index.html):ケータイサイト向けのニュースサイトを再現したアプリ。それぞれ記事も用意されている
+- [Mac OSファイルマネージャー再現UI](https://spnet404.github.io/gpt_apps/index/metal_os.html):Mac OSのファイルマネージャーのUIを再現したアプリ
+- [タイピングゲーム](https://spnet404.github.io/gpt_apps/index/typing.html):簡易的なタイピングゲームが遊べるアプリ
+- [ポータルサイト再現UI](https://spnet404.github.io/gpt_apps/index/potal.html):2000年代のポータルサイトを再現したアプリ
+- [レトロな3D迷路ゲーム](https://spnet404.github.io/gpt_apps/index/retro-3d-maze-game.html):Win 98くらいの3D迷路ゲームをイメージしたやつ
+- [ガラケーの勝手サイト](https://spnet404.github.io/gpt_apps/index/k-tai_site.html):ガラケーの勝手サイトをイメージしたアプリ
+- [Digital Matrix Rain](https://spnet404.github.io/gpt_apps/index/matrix.html):映画マトリックスの文字列の雨を再現したアプリ
