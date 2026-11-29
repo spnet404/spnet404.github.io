@@ -1,0 +1,332 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>3D MAZE.EXE</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+/* layout: one DOS-like column: prompt, 640x400 screen, status line, controls */
+:root{color-scheme:dark;--bg:#000;--fg:#c0c0c0;--dim:#808080;--hi:#ffff55;--bar:#0000aa;--barfg:#fff;--key:#aaaaaa;--keyfg:#000;--shade:#555555;--font:"DotGothic16","MS Gothic","Osaka-Mono",monospace}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;padding-block:12px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:min(960px,max(480px,calc((100vh - 250px)*1.6)));margin:0 auto;display:flex;flex-direction:column;gap:10px}
+h1{font-size:15px;font-weight:400;margin:0;color:var(--fg)}
+.screen{position:relative;border:2px solid var(--shade)}
+canvas{display:block;width:100%;aspect-ratio:8/5;image-rendering:pixelated;touch-action:none}
+#status{display:flex;flex-wrap:wrap;gap:0 18px;background:var(--bar);color:var(--barfg);padding:2px 10px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font-family:var(--font);font-size:15px;border-radius:0}
+button{background:var(--key);color:var(--keyfg);border:0;box-shadow:3px 3px 0 var(--shade);padding:6px 12px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shade)}
+button.go{background:var(--hi)}
+select,input{background:#000;color:var(--barfg);border:1px solid var(--key);padding:4px 6px}
+input{width:7em}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+label{display:flex;gap:6px;align-items:center}
+#pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:340px;margin:4px auto}
+#pad button{padding:14px 0;font-size:16px}
+@media (hover:hover) and (pointer:fine){#pad{display:none}}
+p{margin:0;color:var(--dim)}
+</style>
+<main>
+  <h1>C:\GAMES&gt;MAZE.EXE</h1>
+  <div class="screen"><canvas id="scr" width="640" height="400" aria-label="3D迷路の画面"></canvas></div>
+  <div id="status" aria-live="off"></div>
+  <div id="pad" aria-label="移動ボタン">
+    <span></span><button data-act="fwd">▲ 前進</button><span></span>
+    <button data-act="left">◀ 左</button><button data-act="back">▼ 後退</button><button data-act="right">右 ▶</button>
+  </div>
+  <div class="row">
+    <button class="go" id="start">スタート</button>
+    <button id="map">地図 [M]</button>
+    <button id="color">画面色 [C]</button>
+    <button id="sound">音 ON [B]</button>
+    <button id="title">タイトル [Esc]</button>
+  </div>
+  <div class="row">
+    <label for="size">広さ<select id="size"><option value="15">小</option><option value="23" selected>中</option><option value="33">大</option></select></label>
+    <label for="seed">迷路番号<input id="seed" inputmode="numeric" maxlength="6" placeholder="おまかせ"></label>
+  </div>
+  <p>矢印キーか WASD で移動します。黄色いひし形が出口です。同じ迷路番号と広さを指定すると、同じ迷路で遊べます。</p>
+</main>
+<script>
+(()=>{
+"use strict";
+const W=640,H=400,F=320,NEAR=0.06,FAR=11;
+const cv=document.getElementById('scr'),ctx=cv.getContext('2d');
+const img=ctx.createImageData(W,H),px=new Uint32Array(img.data.buffer);
+const $=id=>document.getElementById(id);
+const DX=[0,1,0,-1],DY=[-1,0,1,0],DNAME=['北','東','南','西'];
+const rgb=(r,g,b)=>(255<<24|b<<16|g<<8|r)>>>0; // little endian
+const BLACK=rgb(0,0,0),YELLOW=rgb(255,255,85),WHITE=rgb(255,255,255),RED=rgb(255,85,85);
+const THEMES=[
+ {name:'緑',wire:[rgb(85,255,85),rgb(0,170,0),rgb(0,100,0)]},
+ {name:'VGAカラー',solid:true},
+ {name:'琥珀',wire:[rgb(255,190,40),rgb(180,120,0),rgb(105,65,0)]},
+ {name:'白',wire:[rgb(255,255,255),rgb(170,170,170),rgb(95,95,95)]}
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let grid,N,seedNo,start,exit,shortest,seen;
+let pl={x:1,y:1,d:1},anim=null,queued=null,held=null;
+let mode='title',theme=0,showMap=false,sound=true,steps=0,t0=0,elapsed=0,best=null,newRec=false,bumpAt=-1e9;
+
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+theme=(store('maze.theme')|0)%THEMES.length;
+
+/* ---------- 迷路生成（穴掘り法） ---------- */
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const open=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&grid[y][x]===0;
+function build(size,seed){
+  N=size;seedNo=seed;const r=rng(seed*100+size);
+  grid=Array.from({length:N},()=>Array(N).fill(1));
+  seen=Array.from({length:N},()=>Array(N).fill(false));
+  const stack=[[1,1]];grid[1][1]=0;
+  while(stack.length){
+    const [x,y]=stack[stack.length-1];
+    const c=[0,1,2,3].filter(d=>{const nx=x+DX[d]*2,ny=y+DY[d]*2;return nx>0&&ny>0&&nx<N-1&&ny<N-1&&grid[ny][nx]});
+    if(!c.length){stack.pop();continue}
+    const d=c[r()*c.length|0];
+    grid[y+DY[d]][x+DX[d]]=0;grid[y+DY[d]*2][x+DX[d]*2]=0;stack.push([x+DX[d]*2,y+DY[d]*2]);
+  }
+  start=[1,1];
+  const dist=new Map([['1,1',0]]),q=[[1,1]];exit=[1,1];shortest=0;
+  for(let i=0;i<q.length;i++){
+    const [x,y]=q[i],n=dist.get(x+','+y);
+    if(n>shortest){shortest=n;exit=[x,y]}
+    for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d],k=nx+','+ny;if(open(nx,ny)&&!dist.has(k)){dist.set(k,n+1);q.push([nx,ny])}}
+  }
+  pl={x:1,y:1,d:open(2,1)?1:2};anim=queued=null;steps=0;elapsed=0;t0=0;newRec=false;
+  look();
+}
+function look(){
+  const mark=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)seen[y][x]=true};
+  const l=(pl.d+3)&3,r=(pl.d+1)&3;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)mark(pl.x+i,pl.y+j);
+  for(let k=0,x=pl.x,y=pl.y;k<8;k++){
+    mark(x,y);mark(x+DX[l],y+DY[l]);mark(x+DX[r],y+DY[r]);
+    if(!open(x,y))break;x+=DX[pl.d];y+=DY[pl.d];
+  }
+}
+
+/* ---------- 音 ---------- */
+let ac=null;
+function beep(freq,dur,when=0,vol=0.04){
+  if(!sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+    o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(0,t+dur);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+0.01);
+  }catch(e){}
+}
+
+/* ---------- 操作 ---------- */
+function act(a){
+  if(mode!=='play')return;
+  if(anim){queued=a;return}
+  const now=performance.now();
+  const from={x:pl.x,y:pl.y,a:pl.d};
+  if(a==='left'||a==='right'){
+    const s=a==='left'?-1:1;pl.d=(pl.d+s+4)&3;
+    anim={from,to:{x:pl.x,y:pl.y,a:from.a+s},t:now,dur:reduce?1:170};beep(440,0.02);
+  }else{
+    const s=a==='fwd'?1:-1,nx=pl.x+DX[pl.d]*s,ny=pl.y+DY[pl.d]*s;
+    if(!open(nx,ny)){if(now-bumpAt>300){bumpAt=now;beep(90,0.1,0,0.07)}return}
+    pl.x=nx;pl.y=ny;steps++;
+    anim={from,to:{x:nx,y:ny,a:from.a},t:now,dur:reduce?1:190};beep(220,0.025);
+  }
+  if(!t0)t0=now;
+  look();
+}
+function arrive(now){
+  if(mode==='play'&&pl.x===exit[0]&&pl.y===exit[1]){
+    mode='clear';elapsed=now-t0;queued=held=null;
+    const key='maze.best.'+N;best=store(key);
+    if(!best||elapsed<best){newRec=true;best=elapsed;store(key,elapsed)}
+    [523,659,784,1047].forEach((f,i)=>beep(f,0.12,i*0.13));
+  }
+}
+function startGame(){
+  // 番号指定で遊んでクリアしたあとは、新しい迷路にする
+  if(mode==='clear'&&+$('seed').value===seedNo)$('seed').value='';
+  let s=parseInt($('seed').value.replace(/\D/g,''),10);
+  if(!Number.isFinite(s))s=1+Math.random()*999999|0;
+  build(+$('size').value,s);mode='play';showMap=false;beep(880,0.08);
+}
+function toTitle(){build(15,1+Math.random()*999999|0);mode='title';held=null;showMap=false}
+function toggleMap(){if(mode==='play')showMap=!showMap}
+function cycle(){theme=(theme+1)%THEMES.length;store('maze.theme',theme)}
+function toggleSound(){sound=!sound;$('sound').textContent='音 '+(sound?'ON':'OFF')+' [B]';beep(660,0.05)}
+
+const KEYS={ArrowUp:'fwd',KeyW:'fwd',ArrowDown:'back',KeyS:'back',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const tag=e.target.tagName;
+  if(tag==='INPUT'){if(e.key==='Enter'){e.target.blur();startGame()}return}
+  if(tag==='SELECT')return;
+  const a=KEYS[e.code];
+  if(a){e.preventDefault();if(!e.repeat){held={a,id:e.code,t:performance.now()};act(a)}return}
+  if(e.code==='Enter'&&tag!=='BUTTON'&&mode!=='play'){e.preventDefault();startGame()}
+  else if(e.code==='KeyM')toggleMap();
+  else if(e.code==='KeyC')cycle();
+  else if(e.code==='KeyB')toggleSound();
+  else if(e.code==='Escape')toTitle();
+});
+addEventListener('keyup',e=>{if(held&&held.id===e.code)held=null});
+addEventListener('blur',()=>held=null);
+document.querySelectorAll('#pad button').forEach(b=>{
+  const a=b.dataset.act;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();held={a,id:a,t:performance.now()};act(a)});
+  for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{if(held&&held.id===a)held=null});
+  b.addEventListener('click',e=>{if(e.detail===0)act(a)});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+const bind=(id,fn)=>$(id).addEventListener('click',e=>{fn();e.currentTarget.blur()});
+bind('start',startGame);bind('map',toggleMap);bind('color',cycle);bind('sound',toggleSound);bind('title',toTitle);
+cv.addEventListener('click',()=>{if(mode!=='play')startGame()});
+
+/* ---------- 描画（640x400 ソフトウェアラスタライザ） ---------- */
+function poly(p,col,dither){
+  let lo=H,hi=0;for(const v of p){lo=Math.min(lo,v[1]);hi=Math.max(hi,v[1])}
+  lo=Math.max(0,Math.ceil(lo-0.5));hi=Math.min(H-1,Math.floor(hi-0.5));
+  for(let y=lo;y<=hi;y++){
+    const sy=y+0.5;let a=1e9,b=-1e9;
+    for(let i=0;i<p.length;i++){const u=p[i],v=p[(i+1)%p.length];
+      if((u[1]<=sy&&v[1]>sy)||(v[1]<=sy&&u[1]>sy)){const x=u[0]+(v[0]-u[0])*(sy-u[1])/(v[1]-u[1]);a=Math.min(a,x);b=Math.max(b,x)}}
+    const x0=Math.max(0,Math.ceil(a-0.5)),x1=Math.min(W-1,Math.floor(b-0.5));
+    if(x1<x0)continue;
+    if(dither===undefined)px.fill(col,y*W+x0,y*W+x1+1);
+    else for(let x=x0;x<=x1;x++)px[y*W+x]=((x>>1)+(y>>1))&1?dither:col;
+  }
+}
+function line(x0,y0,x1,y1,col){
+  let t0=0,t1=1;const dx=x1-x0,dy=y1-y0;
+  for(const [p,q] of [[-dx,x0],[dx,W-1-x0],[-dy,y0],[dy,H-1-y0]]){
+    if(p===0){if(q<0)return}else{const r=q/p;if(p<0)t0=Math.max(t0,r);else t1=Math.min(t1,r)}
+  }
+  if(t0>t1)return;
+  let x=Math.round(x0+dx*t0),y=Math.round(y0+dy*t0);
+  const ex=Math.round(x0+dx*t1),ey=Math.round(y0+dy*t1);
+  const ax=Math.abs(ex-x),ay=-Math.abs(ey-y),sx=x<ex?1:-1,sy=y<ey?1:-1;let err=ax+ay;
+  for(;;){
+    px[y*W+x]=col;if(y+1<H)px[(y+1)*W+x]=col; // 縦2ドットで太さを出す
+    if(x===ex&&y===ey)break;const e2=2*err;
+    if(e2>=ay){err+=ay;x+=sx}if(e2<=ax){err+=ax;y+=sy}
+  }
+}
+function clipNear(p){
+  const out=[];
+  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],ia=a[2]>=NEAR,ib=b[2]>=NEAR;
+    if(ia)out.push(a);
+    if(ia!==ib){const t=(NEAR-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NEAR])}}
+  return out;
+}
+const proj=v=>[W/2+v[0]*F/v[2],H/2-v[1]*F/v[2]];
+function render(cam,now){
+  const th=THEMES[theme],ang=cam.a*Math.PI/2,fx=Math.sin(ang),fz=-Math.cos(ang),rx=-fz,rz=fx;
+  const cx=cam.x+0.5-fx*0.36,cy=cam.y+0.5-fz*0.36;
+  const view=(x,y,h)=>{const dx=x-cx,dy=y-cy;return[dx*rx+dy*rz,h,dx*fx+dy*fz]};
+  px.fill(BLACK);
+  if(th.solid){
+    const blue=rgb(0,0,170),navy=rgb(0,0,85),gray=rgb(85,85,85),dk=rgb(40,40,40);
+    for(const [a,b,c,d] of [[0,110,blue],[110,160,blue,navy],[160,184,navy],[216,240,dk],[240,290,gray,dk],[290,400,gray]])
+      poly([[0,a],[W,a],[W,b],[0,b]],c,d);
+  }
+  const list=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(!grid[y][x]||Math.abs(x-cam.x)>FAR||Math.abs(y-cam.y)>FAR)continue;
+    for(let d=0;d<4;d++){
+      if(!open(x+DX[d],y+DY[d]))continue;
+      const mx=x+0.5+DX[d]*0.5,my=y+0.5+DY[d]*0.5;
+      if((cx-mx)*DX[d]+(cy-my)*DY[d]<=0)continue;
+      const dist=Math.hypot(mx-cx,my-cy);if(dist>FAR)continue;
+      const ux=-DY[d]*0.5,uy=DX[d]*0.5;
+      const p=clipNear([view(mx-ux,my-uy,0.5),view(mx+ux,my+uy,0.5),view(mx+ux,my+uy,-0.5),view(mx-ux,my-uy,-0.5)]);
+      if(p.length>2)list.push({dist,p,d});
+    }
+  }
+  const ex=exit[0]+0.5,ey=exit[1]+0.5,ed=Math.hypot(ex-cx,ey-cy);
+  if(ed<FAR)list.push({dist:ed,gem:true});
+  list.sort((a,b)=>b.dist-a.dist);
+  for(const f of list){
+    if(f.gem){
+      const s=reduce?0.6:now/600,R=0.2,pts=[view(ex,ey,0.27),view(ex,ey,-0.27)];
+      for(let i=0;i<4;i++){const q=s+i*Math.PI/2;pts.push(view(ex+Math.cos(q)*R,ey+Math.sin(q)*R,0))}
+      if(pts.every(v=>v[2]>=NEAR)){const s2=pts.map(proj);
+        for(let i=2;i<6;i++){const j=i===5?2:i+1;for(const [a,b] of [[0,i],[1,i],[i,j]])line(...s2[a],...s2[b],YELLOW)}}
+      continue;
+    }
+    const s=f.p.map(proj),lv=f.dist<3?0:f.dist<6?1:2;
+    if(th.solid){
+      const side=f.d&1;
+      const cols=side?[[rgb(0,170,170)],[rgb(0,170,170),rgb(0,85,85)],[rgb(0,85,85),BLACK]]
+                     :[[rgb(85,255,255)],[rgb(85,255,255),rgb(0,170,170)],[rgb(0,170,170),rgb(0,40,60)]];
+      poly(s,...cols[lv]);
+      for(let i=0;i<s.length;i++)line(...s[i],...s[(i+1)%s.length],BLACK);
+    }else{
+      poly(s,BLACK);
+      for(let i=0;i<s.length;i++)line(...s[i],...s[(i+1)%s.length],th.wire[lv]);
+    }
+  }
+  if(showMap)drawMap();
+  ctx.putImageData(img,0,0);
+}
+function rect(x,y,w,h,c){for(let j=Math.max(0,y);j<Math.min(H,y+h);j++)px.fill(c,j*W+Math.max(0,x),j*W+Math.min(W,x+w))}
+function drawMap(){
+  const c=Math.floor(260/N),s=c*N,ox=W-s-12,oy=12;
+  rect(ox-4,oy-4,s+8,s+8,WHITE);rect(ox-2,oy-2,s+4,s+4,BLACK);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(seen[y][x])rect(ox+x*c,oy+y*c,c,c,grid[y][x]?rgb(0,170,170):rgb(60,60,60));
+  if(seen[exit[1]][exit[0]])rect(ox+exit[0]*c,oy+exit[1]*c,c,c,YELLOW);
+  const mx=ox+(pl.x+0.5)*c,my=oy+(pl.y+0.5)*c,a=pl.d*Math.PI/2,h=c*0.8;
+  poly([[mx+Math.sin(a)*h,my-Math.cos(a)*h],[mx+Math.sin(a+2.4)*h,my-Math.cos(a+2.4)*h],[mx+Math.sin(a-2.4)*h,my-Math.cos(a-2.4)*h]],RED);
+}
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function text(s,y,size,col){
+  ctx.font=size+'px "DotGothic16",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(s,W/2,y);
+}
+function box(x,y,w,h){ctx.fillStyle='#0000aa';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(x+5,y+5,w-10,h-10);ctx.strokeRect(x+10,y+10,w-20,h-20)}
+
+let demoNext=0,lastStatus='';
+function demo(now){ // タイトル画面の自動歩行（右手法）
+  if(reduce||anim||now<demoNext)return;
+  const can=d=>open(pl.x+DX[d],pl.y+DY[d]),r=(pl.d+1)&3,from={x:pl.x,y:pl.y,a:pl.d};
+  let s=0;
+  if(pl.turned&&can(pl.d)){s=0;pl.turned=false}
+  else if(can(r)){s=1;pl.turned=true}
+  else if(!can(pl.d)){s=-1}
+  if(s){pl.d=(pl.d+s+4)&3;anim={from,to:{x:pl.x,y:pl.y,a:from.a+s},t:now,dur:450}}
+  else{pl.x+=DX[pl.d];pl.y+=DY[pl.d];anim={from,to:{x:pl.x,y:pl.y,a:from.a},t:now,dur:600}}
+  demoNext=now+700;
+}
+function frame(now){
+  if(mode==='title')demo(now);
+  let cam={x:pl.x,y:pl.y,a:pl.d};
+  if(anim){
+    const k=Math.max(0,Math.min(1,(now-anim.t)/anim.dur)),f=anim.from,t=anim.to;
+    cam={x:f.x+(t.x-f.x)*k,y:f.y+(t.y-f.y)*k,a:f.a+(t.a-f.a)*k};
+    if(k>=1){anim=null;arrive(now);const q=queued;queued=null;if(q)act(q);else if(held&&now-held.t>220)act(held.a)}
+  }else if(held&&now-held.t>220)act(held.a);
+  render(cam,now);
+  if(mode==='title'){
+    box(130,100,380,200);
+    text('3 D   M A Z E',150,40,'#ffff55');
+    text('迷路から脱出せよ',198,22,'#fff');
+    if(reduce||(now/500|0)%2===0)text('ENTER か画面タップで開始',250,20,'#55ffff');
+  }else if(mode==='clear'){
+    box(120,70,400,260);
+    text('脱出成功！',112,36,'#ffff55');
+    text('タイム  '+fmt(elapsed),165,22,'#fff');
+    text('歩数  '+steps+'（最短 '+shortest+'）',197,22,'#fff');
+    text(newRec?'この広さの自己ベスト更新':'自己ベスト  '+fmt(best),229,20,'#55ff55');
+    text('ENTER か画面タップで次の迷路へ',285,18,'#55ffff');
+  }
+  const st=mode==='title'?['READY','広さを選んでスタート']:['方角 '+DNAME[pl.d],'歩数 '+steps,'時間 '+fmt(mode==='clear'?elapsed:t0?now-t0:0),'No.'+seedNo,'画面 '+THEMES[theme].name];
+  const html=st.map(v=>'<span>'+v+'</span>').join('');
+  if(html!==lastStatus){$('status').innerHTML=lastStatus=html}
+  requestAnimationFrame(frame);
+}
+toTitle();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

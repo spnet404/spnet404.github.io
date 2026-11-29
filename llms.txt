@@ -57,3 +57,4 @@
 - [レトロな3D迷路ゲーム](https://spnet404.github.io/gpt_apps/index/retro-3d-maze-game.html):Win 98くらいの3D迷路ゲームをイメージしたやつ
 - [ガラケーの勝手サイト](https://spnet404.github.io/gpt_apps/index/k-tai_site.html):ガラケーの勝手サイトをイメージしたアプリ
 - [Digital Matrix Rain](https://spnet404.github.io/gpt_apps/index/matrix.html):映画マトリックスの文字列の雨を再現したアプリ
+- [3D迷路ゲームのリニューアル版](https://spnet404.github.io/gpt_apps/index/3d-maze_renew.html)
