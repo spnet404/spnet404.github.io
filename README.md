@@ -87,6 +87,7 @@
 - [トップページ](https://spnet404.github.io/index.html)
 - [プロフィール](https://spnet404.github.io/profile.html)
 - [日記](https://spnet404.github.io/diary.html)
+- [日記一覧](https://spnet404.github.io/diary.json)
 - [ブログ](https://spnet404.github.io/blog/index.html)
 - [ウェブアプリ集](https://spnet404.github.io/gpt_apps/index.html)
 - [技術解説](https://spnet404.github.io/info/index.html)
