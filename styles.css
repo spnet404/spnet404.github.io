@@ -494,6 +494,84 @@ a:hover {
   color: var(--muted);
 }
 
+.github-projects::after {
+  display: none;
+}
+
+.github-projects > h2 {
+  margin-bottom: 4px;
+}
+
+.github-projects > .meta {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+.repo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.repo-card {
+  display: block;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.repo-card:hover {
+  border-color: #0969da;
+  box-shadow: 0 1px 3px var(--shadow-color);
+}
+
+.repo-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.repo-heading h3 {
+  margin: 0;
+  color: #0969da;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.repo-card:hover .repo-heading h3 {
+  text-decoration: underline;
+}
+
+.repo-visibility {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.repo-card > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.repo-card:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
 .footer {
   position: relative;
   z-index: 1;
@@ -968,6 +1046,18 @@ footer {
 
   .card::after {
     background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 38%);
+  }
+
+  .repo-heading h3 {
+    color: #4493f8;
+  }
+
+  .repo-card:hover {
+    border-color: #4493f8;
+  }
+
+  .repo-card:focus-visible {
+    outline-color: #4493f8;
   }
 
   .status-badge.available {
