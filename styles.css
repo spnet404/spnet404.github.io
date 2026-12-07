@@ -1,5 +1,6 @@
 @import url('https://unpkg.com/ress/dist/ress.min.css');
 
+/* サイト全体で使う色・文字・幅・ガラス風パネルの共通設定 */
 :root {
   color-scheme: light;
   --bg: #f5f3ee;
@@ -34,6 +35,8 @@
 }
 
 * { box-sizing: border-box; }
+
+/* ページ全体の基本文字・背景・色の切り替え */
 html,
 body {
   min-height: 100%;
@@ -69,6 +72,7 @@ body::before {
   padding: 32px 20px 48px;
 }
 
+/* サイドバーとメインコンテンツを並べるページ全体のレイアウト */
 .container {
   width: 100%;
   max-width: var(--max-width);
@@ -78,6 +82,7 @@ body::before {
   align-items: start;
 }
 
+/* 左側のサイト情報・ナビゲーション */
 .sidebar {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -136,6 +141,7 @@ body::before {
   border-radius: 12px;
 }
 
+/* サイドバー内のページ移動リンクと選択・ホバー表示 */
 .nav {
   margin-top: 8px;
   display: flex;
@@ -166,6 +172,7 @@ body::before {
   transform: translateX(2px);
 }
 
+/* メイン領域の見出しと操作ボタン */
 .main {
   display: flex;
   flex-direction: column;
@@ -225,6 +232,7 @@ body::before {
   box-shadow: 0 2px 6px var(--shadow-color), inset 0 1px 3px rgba(17, 17, 17, 0.08);
 }
 
+/* トップページのカード配置とウィンドウ風の飾り */
 .top-card-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -270,6 +278,7 @@ body::before {
 .window-controls:hover .window-btn.min::before { content: "−"; opacity: 1; }
 .window-controls:hover .window-btn.expand::before { content: "+"; opacity: 1; }
 
+/* 共通カードとカード内の基本的な文字・記事一覧 */
 .card {
   position: relative;
   background: var(--glass-bg);
@@ -372,6 +381,7 @@ p {
   background: var(--bg-soft);
 }
 
+/* プロフィール画像とプロフィール情報の配置 */
 .profile-grid {
   display: grid;
   grid-template-columns: 160px 1fr;
@@ -439,6 +449,7 @@ a:hover {
   text-decoration: underline;
 }
 
+/* 外部リンクをカード形式で並べる表示 */
 .link-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -494,6 +505,7 @@ a:hover {
   color: var(--muted);
 }
 
+/* GitHubプロジェクト（リポジトリ）のカード一覧 */
 .github-projects::after {
   display: none;
 }
@@ -572,6 +584,7 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* ページ下部の共通フッターとリンク */
 .footer {
   position: relative;
   z-index: 1;
@@ -650,6 +663,7 @@ a:hover {
   margin: 0 auto;
 }
 
+/* 稼働状況のラベル・バー・メッセージ */
 .status-section {
   display: flex;
   flex-direction: column;
@@ -741,6 +755,7 @@ a:hover {
   box-shadow: var(--glass-inset);
 }
 
+/* 外部サービスの埋め込みコンテンツ */
 .lanyard-embed {
   display: block;
   width: 100%;
@@ -774,6 +789,7 @@ a:hover {
   width: 100% !important;
 }
 
+/* 記事本文の書体、見出し、段落、引用 */
 .article-container,
 .article {
   font-family: var(--serif);
@@ -837,6 +853,7 @@ blockquote {
   box-shadow: var(--glass-inset);
 }
 
+/* 記事内のコード表示 */
 pre {
   background: var(--code-bg);
   color: var(--code-text);
@@ -854,7 +871,7 @@ code {
   border-radius: 6px;
 }
 
-/* 長文を読む記事本体は可読性を優先し、不透明度をやや高めに */
+/* 記事ページ本体：読みやすい幅・背景・画像の配置 */
 .article-container {
   max-width: 720px;
   margin: 0 auto;
@@ -882,6 +899,7 @@ hr {
   margin: 2em 0;
 }
 
+/* 記事一覧ページのリンクをカード状に表示 */
 #article-list {
   list-style: none;
   margin: 0;
@@ -929,7 +947,7 @@ footer {
   color: var(--muted);
 }
 
-/* backdrop-filter 非対応ブラウザ向けのフォールバック（ほぼ不透明に戻す） */
+/* ぼかし非対応ブラウザでは、透過を抑えた背景に切り替える */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --glass-bg: rgba(255, 255, 255, 0.9);
@@ -941,7 +959,7 @@ footer {
   }
 }
 
-/* 視差・透過を減らす設定のユーザー向け */
+/* 透過効果を減らす設定を選んだユーザー向け */
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --glass-bg: #ffffff;
@@ -954,6 +972,7 @@ footer {
   .card::after { display: none; }
 }
 
+/* タブレット幅ではサイドバーを上に移し、カードを縦並びにする */
 @media (max-width: 880px) {
   .container {
     grid-template-columns: 1fr;
@@ -973,6 +992,7 @@ footer {
   }
 }
 
+/* スマートフォン幅で余白や操作部品を調整する */
 @media (max-width: 580px) {
   .app {
     padding: 16px 12px 28px;
@@ -1001,6 +1021,7 @@ footer {
   }
 }
 
+/* OSがダークモードの場合の配色と各部品の上書き */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
