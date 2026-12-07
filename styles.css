@@ -526,7 +526,7 @@ a:hover {
 }
 
 .repo-card:hover {
-  border-color: #0969da;
+  border-color: #26795f;
   box-shadow: 0 1px 3px var(--shadow-color);
 }
 
@@ -540,7 +540,7 @@ a:hover {
 
 .repo-heading h3 {
   margin: 0;
-  color: #0969da;
+  color: #26795f;
   font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -568,7 +568,7 @@ a:hover {
 }
 
 .repo-card:focus-visible {
-  outline: 2px solid #0969da;
+  outline: 2px solid #26795f;
   outline-offset: 2px;
 }
 
@@ -1049,15 +1049,15 @@ footer {
   }
 
   .repo-heading h3 {
-    color: #4493f8;
+    color: #83e2c2;
   }
 
   .repo-card:hover {
-    border-color: #4493f8;
+    border-color: #83e2c2;
   }
 
   .repo-card:focus-visible {
-    outline-color: #4493f8;
+    outline-color: #83e2c2;
   }
 
   .status-badge.available {
