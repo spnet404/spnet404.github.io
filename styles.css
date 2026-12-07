@@ -1,5 +1,20 @@
 @import url('https://unpkg.com/ress/dist/ress.min.css');
-@import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=M+PLUS+Rounded+1c&display=swap');
+
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("fonts/MPLUSRounded1c-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("fonts/MPLUSRounded1c-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 
 /* サイト全体で使う色・文字・幅・ガラス風パネルの共通設定 */
 :root {
