@@ -16,6 +16,22 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "ShipporiMinchoB1";
+  src: url("fonts/SipporiMinchoB1-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ShipporiMInchoB1";
+  src: url("fonts/SipporiMinchoB1-SemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 /* サイト全体で使う色・文字・幅・ガラス風パネルの共通設定 */
 :root {
   color-scheme: light;
@@ -33,7 +49,7 @@
   --radius: 20px;
   --max-width: 1180px;
   --mono: "M PLUS Rounded 1c", "Inter", "Noto Sans JP", "Yu Gothic", "游ゴシック", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: "Times New Roman", "Yu Mincho", "游明朝", "Hiragino Mincho ProN", serif;
+  --serif: "ShipporiMinchoB1", "Times New Roman", "Yu Mincho", "游明朝", "Hiragino Mincho ProN", serif;
   --code-bg: #f3efe6;
   --code-text: #171717;
   --blockquote-bg: rgba(17, 17, 17, 0.03);
