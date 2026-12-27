@@ -1,5 +1,7 @@
 @import url('https://unpkg.com/ress/dist/ress.min.css');
 
+/* 丸ゴシックフォント */
+
 @font-face {
   font-family: "M PLUS Rounded 1c";
   src: url("fonts/MPLUSRounded1c-Regular.woff2") format("woff2");
@@ -24,6 +26,8 @@
   font-display: swap;
 }
 
+/* 明朝体フォント */
+
 @font-face {
   font-family: "ShipporiMinchoB1";
   src: url("fonts/SipporiMinchoB1-Regular.woff2") format("woff2");
@@ -37,6 +41,14 @@
   src: url("fonts/SipporiMinchoB1-SemiBold.woff2") format("woff2");
   font-style: normal;
   font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ShipporiMInchoB1";
+  src: url("fonts/SipporiMinchoB1-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
   font-display: swap;
 }
 
