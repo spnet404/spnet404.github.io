@@ -38,6 +38,7 @@
 - [Braveを使い始めた](https://spnet404.github.io/blog/article/entry-20261108.html):プライバシーの懸念から、よく使うウェブブラウザをBraveに乗り換えたという記事。広告ブロックの強度を高く評価している
 - [Museを使い始めた](https://spnet404.github.io/blog/article/entry-20261120.html):AIエージェントのMuseを使い始めたという記事。AIエージェントに詳しくない私、Grok Botなどのクラウド型のエージェントが出ててすごいねという感想を述べている
 - [非営利の個人サイト・ブログの運営者が使える、風景写真素材をGitHubで配布しています](https://spnet404.github.io/blog/article/entry-20261123.html):GitHub上で自分が撮影した風景写真をCC BY-NC 4.0ライセンスで配布しているという告知記事。非営利の個人サイト運営者を主な対象にしている
+- [Museを使い始めた](https://spnet404.github.io/blog/article/entry-20261213.html):クラウド型AIエージェント「Muse」を使い始めたという記事。自分のメール受信ボックスを拾ってくれる事で、自分の生活が便利になったと話している。
 
 ## 技術的な解説
 
