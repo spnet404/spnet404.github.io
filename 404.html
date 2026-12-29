@@ -69,7 +69,7 @@
     .snake-board {
       display: grid;
       grid-template-columns: repeat(var(--snake-columns, 23), minmax(0, 1fr));
-      grid-template-rows: repeat(10, var(--snake-cell, 18px));
+      grid-template-rows: repeat(13, var(--snake-cell, 18px));
       gap: var(--snake-gap, 2px);
       width: 100%;
     }
@@ -104,7 +104,7 @@
 
     @media (max-width: 480px) {
       .snake-animation {
-        --snake-cell: 12px;
+        --snake-cell: 14px;
         --snake-gap: 1.5px;
       }
     }
@@ -157,7 +157,7 @@
         </section>
 
         <section class="card snake-animation" aria-label="ドットヘビのアニメーション">
-          <div class="snake-board" id="snake-board" role="img" aria-label="10行のマス目を、5マスの長さのヘビが移動するアニメーション"></div>
+          <div class="snake-board" id="snake-board" role="img" aria-label="13行のマス目を、5マスの長さのヘビが移動するアニメーション"></div>
         </section>
 
         <section class="card">
@@ -183,7 +183,7 @@
 
   <script>
   (function () {
-    var ROWS = 10;
+    var ROWS = 13;
     var columns = 0;
     var LENGTH = 5;
     var board = document.getElementById('snake-board');
