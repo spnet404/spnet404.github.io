@@ -77,7 +77,7 @@
     .snake-cell {
       height: var(--snake-cell, 18px);
       border-radius: 1px;
-      background: var(--snake-cell-background, rgba(0, 0, 0, 0.12));
+      background: var(--snake-cell-background, #d8d8d8);
     }
 
     .snake-cell.filled {
@@ -106,12 +106,6 @@
       .snake-animation {
         --snake-cell: 14px;
         --snake-gap: 1.5px;
-      }
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .snake-animation {
-        --snake-cell-background: rgba(255, 255, 255, 0.2);
       }
     }
 
