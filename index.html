@@ -119,6 +119,47 @@
           </div>
         </header>
 
+        <section class="card announcement-card" aria-labelledby="announcements-heading">
+          <h2 id="announcements-heading">サイトの仕様変更のお知らせ</h2>
+          <ul id="announcements-list" class="announcement-list">
+            <li>お知らせを読み込み中...</li>
+          </ul>
+        </section>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          var list = document.getElementById('announcements-list');
+          if (!list) return;
+
+          fetch('announcements.json')
+            .then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              if (!data || !Array.isArray(data.announcements)) {
+                throw new Error('Invalid announcements.json format');
+              }
+
+              list.replaceChildren();
+              data.announcements.forEach(function (announcement) {
+                if (!announcement || typeof announcement.text !== 'string') return;
+                var item = document.createElement('li');
+                item.textContent = announcement.text;
+                list.appendChild(item);
+              });
+
+              if (list.children.length === 0) {
+                list.textContent = '現在、お知らせはありません。';
+              }
+            })
+            .catch(function (err) {
+              console.error('Failed to load announcements.json', err);
+              list.textContent = 'お知らせを読み込めませんでした。';
+            });
+        });
+        </script>
+
         <div class="top-card-grid">
           <section class="card">
             <div class="window-controls">

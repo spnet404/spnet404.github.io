@@ -291,6 +291,27 @@ body::before {
   gap: 20px;
 }
 
+.announcement-card {
+  padding: 16px 20px;
+}
+
+.announcement-card h2 {
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.announcement-list {
+  margin: 0;
+  padding-left: 1.4em;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.announcement-list li + li {
+  margin-top: 2px;
+}
+
 .window-controls {
   display: flex;
   align-items: center;
