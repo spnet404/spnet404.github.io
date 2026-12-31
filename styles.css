@@ -1172,3 +1172,14 @@ html[data-darkreader-scheme="dark"] .article-container {
     background: #25282b;
   }
 }
+
+/* Dark Reader時のボタン：背景が消える環境向けに、内側の影で塗る */
+html[data-darkreader-scheme="dark"] .btn {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: inset 0 0 0 100px #1b745d !important;
+}
+
+html[data-darkreader-scheme="dark"] .btn:hover {
+  box-shadow: inset 0 0 0 100px #238c70 !important;
+}
