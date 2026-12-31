@@ -1096,7 +1096,7 @@ html[data-darkreader-scheme="dark"] body::before {
 html[data-darkreader-scheme="dark"] .btn {
   background: var(--accent);
   border-color: var(--accent);
-  color: #17191b;
+  color: var(--text);
 }
 
 html[data-darkreader-scheme="dark"] .btn:hover {
