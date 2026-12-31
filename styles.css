@@ -1115,14 +1115,16 @@ html[data-darkreader-scheme="dark"] body::before {
 }
 
 html[data-darkreader-scheme="dark"] .btn {
-  background: var(--accent);
+  color-scheme: only light;
+  background: #83e2c2;
   border-color: var(--accent);
-  color: var(--text);
+  color: #171717;
 }
 
 html[data-darkreader-scheme="dark"] .btn:hover {
   background: #a4f0d7;
   border-color: #a4f0d7;
+  color: #171717;
 }
 
 html[data-darkreader-scheme="dark"] .repo-heading h3 {
