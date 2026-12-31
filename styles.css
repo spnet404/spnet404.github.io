@@ -1094,11 +1094,14 @@ html[data-darkreader-scheme="dark"] body::before {
 }
 
 html[data-darkreader-scheme="dark"] .btn {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #17191b;
 }
 
 html[data-darkreader-scheme="dark"] .btn:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08));
+  background: #a4f0d7;
+  border-color: #a4f0d7;
 }
 
 html[data-darkreader-scheme="dark"] .repo-heading h3 {
