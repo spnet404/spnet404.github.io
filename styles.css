@@ -306,10 +306,28 @@ body::before {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
+  overflow: hidden;
 }
 
-.announcement-list li + li {
-  margin-top: 2px;
+.announcement-item.is-entering {
+  animation: announcement-slide-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes announcement-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-item.is-entering {
+    animation: none;
+  }
 }
 
 .window-controls {

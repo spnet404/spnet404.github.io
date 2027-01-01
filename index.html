@@ -121,7 +121,7 @@
 
         <section class="card announcement-card" aria-labelledby="announcements-heading">
           <h2 id="announcements-heading">サイトの仕様変更のお知らせ</h2>
-          <ul id="announcements-list" class="announcement-list">
+          <ul id="announcements-list" class="announcement-list" aria-live="polite" aria-atomic="true">
             <li>お知らせを読み込み中...</li>
           </ul>
         </section>
@@ -130,6 +130,9 @@
         document.addEventListener('DOMContentLoaded', function () {
           var list = document.getElementById('announcements-list');
           if (!list) return;
+          var card = list.closest('.announcement-card');
+          var intervalId = null;
+          var currentIndex = 0;
 
           fetch('announcements.json')
             .then(function (res) {
@@ -141,16 +144,51 @@
                 throw new Error('Invalid announcements.json format');
               }
 
-              list.replaceChildren();
+              var announcements = [];
               data.announcements.forEach(function (announcement) {
                 if (!announcement || typeof announcement.text !== 'string') return;
-                var item = document.createElement('li');
-                item.textContent = announcement.text;
-                list.appendChild(item);
+                announcements.push(announcement.text);
               });
 
-              if (list.children.length === 0) {
+              if (announcements.length === 0) {
                 list.textContent = '現在、お知らせはありません。';
+                return;
+              }
+
+              function showAnnouncement(index, animate) {
+                var item = document.createElement('li');
+                item.textContent = announcements[index];
+                item.className = 'announcement-item';
+
+                list.replaceChildren(item);
+                if (animate) {
+                  void item.offsetWidth;
+                  item.classList.add('is-entering');
+                }
+              }
+
+              function startCarousel() {
+                if (intervalId !== null || announcements.length < 2) return;
+                intervalId = window.setInterval(function () {
+                  currentIndex = (currentIndex + 1) % announcements.length;
+                  showAnnouncement(currentIndex, true);
+                }, 5000);
+              }
+
+              function stopCarousel() {
+                if (intervalId === null) return;
+                window.clearInterval(intervalId);
+                intervalId = null;
+              }
+
+              showAnnouncement(0, false);
+              startCarousel();
+
+              if (card) {
+                card.addEventListener('mouseenter', stopCarousel);
+                card.addEventListener('mouseleave', startCarousel);
+                card.addEventListener('focusin', stopCarousel);
+                card.addEventListener('focusout', startCarousel);
               }
             })
             .catch(function (err) {
