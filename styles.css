@@ -52,19 +52,19 @@
   font-display: swap;
 }
 
-/* サイト全体で使う色・文字・幅・ガラス風パネルの共通設定 */
+/* サイト全体で使う色・文字・幅・フラットパネルの共通設定 */
 :root {
   color-scheme: light;
-  --bg: #f5f3ee;
-  --bg-soft: #fcfbf7;
-  --panel: #ffffff;
-  --surface: #f8f5ee;
-  --text: #171717;
-  --muted: #5f5b54;
+  --bg: #f7f5f1;
+  --bg-soft: #fbfaf7;
+  --panel: #fffefa;
+  --surface: #f4f1eb;
+  --text: #202124;
+  --muted: #666666;
   --accent: #111111;
-  --accent-soft: #f0ede5;
-  --border-color: rgba(17, 17, 17, 0.08);
-  --shadow-color: rgba(17, 17, 17, 0.07);
+  --accent-soft: #f1eee7;
+  --border-color: #e5e0d7;
+  --shadow-color: transparent;
   --glass: rgba(17, 17, 17, 0.03);
   --radius: 20px;
   --max-width: 1180px;
@@ -74,16 +74,15 @@
   --code-text: #171717;
   --blockquote-bg: rgba(17, 17, 17, 0.03);
 
-  /* ガラス表現用 */
-  --glass-bg: rgba(255, 255, 255, 0.45);
-  --glass-bg-soft: rgba(255, 255, 255, 0.32);
-  --glass-bg-hover: rgba(255, 255, 255, 0.62);
-  --glass-border: rgba(255, 255, 255, 0.65);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
-  --glass-blur: blur(18px) saturate(170%);
-  --glass-blur-light: blur(10px) saturate(150%);
-  --glass-shadow: 0 12px 32px rgba(17, 17, 17, 0.08);
-  --glass-inset: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  --glass-bg: #fffefa;
+  --glass-bg-soft: #fbfaf7;
+  --glass-bg-hover: #f8f6f2;
+  --glass-border: #e5e0d7;
+  --glass-highlight: transparent;
+  --glass-blur: none;
+  --glass-blur-light: none;
+  --glass-shadow: 0 0 0 transparent;
+  --glass-inset: 0 0 0 transparent;
 }
 
 * { box-sizing: border-box; }
@@ -101,18 +100,13 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* ガラスの背後に色の濃淡をつくり、ぼかしが見えるようにする */
+/* 背景は単色にして、パネルとの境界を明確にする */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 10%, rgba(255, 214, 170, 0.55), transparent 38%),
-    radial-gradient(circle at 88% 18%, rgba(176, 208, 255, 0.50), transparent 40%),
-    radial-gradient(circle at 70% 88%, rgba(200, 232, 205, 0.50), transparent 42%),
-    radial-gradient(circle at 20% 80%, rgba(236, 200, 232, 0.40), transparent 40%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.28), transparent 60%);
+  background: none;
   z-index: -1;
 }
 
@@ -162,14 +156,13 @@ body::before {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #83e2c2, #48bd98);
+  background: #55c9a5;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-family: var(--serif);
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .site-title {
@@ -215,13 +208,24 @@ body::before {
 
 .nav a.active,
 .nav a:hover {
-  background: var(--glass-bg-hover);
-  -webkit-backdrop-filter: var(--glass-blur-light);
-  backdrop-filter: var(--glass-blur-light);
-  border-color: var(--glass-border);
-  box-shadow: 0 4px 14px var(--shadow-color), var(--glass-inset);
+  background: var(--surface);
+  border-color: var(--border-color);
   color: var(--text);
-  transform: translateX(2px);
+}
+
+.sidebar #tag-container {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.sidebar #tag-container > .btn,
+.sidebar #tag-container + div .btn {
+  width: 100%;
+}
+
+.sidebar #tag-container > .btn {
+  text-align: left;
 }
 
 /* メイン領域の見出しと操作ボタン */
@@ -260,28 +264,23 @@ body::before {
 .btn {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.32));
-  -webkit-backdrop-filter: var(--glass-blur-light);
-  backdrop-filter: var(--glass-blur-light);
+  background: var(--panel);
   padding: 8px 12px;
   border-radius: 999px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border-color);
   color: var(--muted);
   font-size: 13px;
-  box-shadow: 0 4px 12px var(--shadow-color), var(--glass-inset);
-  transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.5));
+  background: var(--surface);
+  border-color: #d4cec3;
   color: var(--text);
-  box-shadow: 0 8px 20px var(--shadow-color), var(--glass-inset);
-  transform: translateY(-1px);
 }
 
 .btn:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 6px var(--shadow-color), inset 0 1px 3px rgba(17, 17, 17, 0.08);
+  background: #efede8;
 }
 
 /* トップページのカード配置とウィンドウ風の飾り */
@@ -344,7 +343,6 @@ body::before {
   border-radius: 50%;
   display: inline-block;
   position: relative;
-  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .window-btn.close { background: #ff6b6b; }
@@ -379,19 +377,16 @@ body::before {
   padding: 22px;
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-inset);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .card:hover {
-  transform: translateY(-2px);
   background: var(--glass-bg-hover);
-  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.10), var(--glass-inset);
+  border-color: #d8d2c8;
 }
 
 .card.diary-card:hover {
-  transform: none;
   background: var(--glass-bg);
-  box-shadow: var(--glass-shadow), var(--glass-inset);
 }
 
 .diary-card > * {
@@ -496,7 +491,6 @@ p {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--accent-soft);
-  box-shadow: 0 0 16px rgba(17, 17, 17, 0.08);
 }
 
 ul,
@@ -555,9 +549,8 @@ a:hover {
 }
 
 .link-card:hover {
-  transform: translateY(-3px);
   background: var(--glass-bg-hover);
-  box-shadow: 0 10px 22px var(--shadow-color), var(--glass-inset);
+  border-color: #d8d2c8;
 }
 
 .link-card .thumb {
@@ -566,13 +559,12 @@ a:hover {
   flex: 0 0 56px;
   border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(135deg, #111111, #444444);
+  background: #444444;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .link-card .info h3 {
@@ -616,7 +608,6 @@ a:hover {
 
 .repo-card:hover {
   border-color: #26795f;
-  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .repo-heading {
@@ -772,7 +763,7 @@ a:hover {
 }
 
 .status-badge.available {
-  background: rgba(240, 237, 229, 0.65);
+  background: var(--surface);
   color: var(--accent);
 }
 
@@ -791,17 +782,15 @@ a:hover {
   width: 100%;
   height: 10px;
   border-radius: 999px;
-  background: rgba(240, 237, 229, 0.55);
+  background: var(--surface);
   overflow: hidden;
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 3px rgba(17, 17, 17, 0.08);
 }
 
 .status-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #111111, #555555);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: #333333;
   transition: width 0.3s ease, background 0.3s ease;
 }
 
@@ -918,7 +907,7 @@ a:hover {
 
 blockquote {
   border-left: 3px solid var(--accent);
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--glass-bg-soft);
   -webkit-backdrop-filter: var(--glass-blur-light);
   backdrop-filter: var(--glass-blur-light);
   color: var(--muted);
@@ -952,7 +941,7 @@ code {
 .article-container {
   max-width: 720px;
   margin: 0 auto;
-  background: rgba(255, 255, 255, 0.62);
+  background: var(--panel);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   border-radius: var(--radius);
@@ -967,7 +956,6 @@ code {
   max-width: 180px;
   margin: 1.5em auto;
   border-radius: 14px;
-  box-shadow: 0 0 10px rgba(17, 17, 17, 0.08);
 }
 
 hr {
@@ -992,15 +980,13 @@ hr {
   backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  box-shadow: 0 8px 22px var(--shadow-color), var(--glass-inset);
   padding: 0.9rem 1rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 #article-list li:hover {
-  transform: translateY(-2px);
   background: var(--glass-bg-hover);
-  box-shadow: 0 14px 28px var(--shadow-color), var(--glass-inset);
+  border-color: #d3d3d3;
 }
 
 #article-list li a {
@@ -1027,25 +1013,25 @@ footer {
 /* ぼかし非対応ブラウザでは、透過を抑えた背景に切り替える */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --glass-bg: rgba(255, 255, 255, 0.9);
-    --glass-bg-soft: rgba(252, 251, 247, 0.92);
-    --glass-bg-hover: rgba(255, 255, 255, 0.97);
+    --glass-bg: #fffefa;
+    --glass-bg-soft: #fbfaf7;
+    --glass-bg-hover: #f8f6f2;
   }
   .article-container {
-    background: rgba(255, 255, 255, 0.95);
+    background: #fffefa;
   }
 }
 
 /* 透過効果を減らす設定を選んだユーザー向け */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --glass-bg: #ffffff;
-    --glass-bg-soft: #fcfbf7;
-    --glass-bg-hover: #ffffff;
+    --glass-bg: #fffefa;
+    --glass-bg-soft: #fbfaf7;
+    --glass-bg-hover: #fffefa;
     --glass-blur: none;
     --glass-blur-light: none;
   }
-  .article-container { background: #ffffff; }
+  .article-container { background: #fffefa; }
 }
 
 /* タブレット幅ではサイドバーを上に移し、カードを縦並びにする */
