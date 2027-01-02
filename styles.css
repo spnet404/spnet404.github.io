@@ -302,10 +302,15 @@ body::before {
 .announcement-list {
   margin: 0;
   padding-left: 1.4em;
+  height: 3.2em;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
   overflow: hidden;
+}
+
+.announcement-list > li {
+  margin: 0;
 }
 
 .announcement-item.is-entering {
@@ -1058,6 +1063,10 @@ footer {
 @media (max-width: 580px) {
   .app {
     padding: 16px 12px 28px;
+  }
+
+  .announcement-list {
+    height: 6.4em;
   }
 
   .header {
